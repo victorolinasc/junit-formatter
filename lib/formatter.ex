@@ -249,6 +249,15 @@ defmodule JUnitFormatter do
     [{:failure, [message: message(failures)], [body]}]
   end
 
+  defp generate_test_body(%ExUnit.Test{state: {:invalid, %ExUnit.TestModule{state: {:failed, failures}}}} = test, idx) do
+    body =
+      test
+      |> ExUnit.Formatter.format_test_failure(failures, idx, :infinity, fn _, msg -> msg end)
+      |> :erlang.binary_to_list()
+
+    [{:failure, [message: message(failures)], [body]}]
+  end
+
   defp generate_test_body(%ExUnit.Test{state: {:invalid, %name{} = module}}, _idx),
     do: [{:error, [message: "Invalid module #{name}"], [~c"#{inspect(module)}"]}]
 
