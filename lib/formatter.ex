@@ -59,12 +59,18 @@ defmodule JUnitFormatter do
       :ok = File.mkdir_p(report_dir())
     end
 
+    # Merge default properties with custom properties from configuration
+    default_properties = %{
+      seed: opts[:seed],
+      date: DateTime.to_iso8601(DateTime.utc_now())
+    }
+    
+    custom_properties = Application.get_env(:junit_formatter, :properties, %{})
+    all_properties = Map.merge(default_properties, custom_properties)
+
     {:ok,
      %__MODULE__{
-       properties: %{
-         seed: opts[:seed],
-         date: DateTime.to_iso8601(DateTime.utc_now())
-       }
+       properties: all_properties
      }}
   end
 
